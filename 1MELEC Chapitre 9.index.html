@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Circuit Révision 1MELEC – Ch. 9</title>
+<meta name="claude:search" content="Jeu de révision en forme de tableau électrique pour le chapitre 9 d'Économie-Gestion : nouvelles pratiques de consommation, économie collaborative, circuits courts et économie circulaire. L'élève saisit son nom, allume 8 circuits de questions et obtient un bilan nominatif avec un code de contrôle à envoyer au professeur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* VOICE : jeu de révision bienveillant, lisible. IDEA : un tableau électrique (8 disjoncteurs = 8 compétences).
+   PICTURE : le tableau lui-même. COLOUR/TYPE : gris d'armoire, jaune sécurité, vert « sous tension » ; Barlow Condensed + Atkinson Hyperlegible.
+   LAYOUT : compteur, tableau des circuits, défi express ; écran de jeu en une colonne. */
+:root{
+  --bg:#e6ebee; --panel:#f8fafb; --rail:#d5dde2; --ink:#1b2830; --muted:#566872; --line:#c3cdd3;
+  --accent:#f2b705; --accent-ink:#1b2830; --live:#178a4a; --ok:#178a4a; --ok-bg:#e2f3e9; --err:#b3362a; --err-bg:#f8e4e1;
+  --off:#93a1a9; --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 2px 6px rgba(20,35,45,.12);
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fs:1.0625rem; --lh:1.55; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12181c; --panel:#1b2329; --rail:#232d34; --ink:#e4eaed; --muted:#97a7b0; --line:#34424b;
+  --accent:#f5c22e; --accent-ink:#141a1e; --live:#3fd083; --ok:#4fd28d; --ok-bg:#16301f; --err:#ff7a6b; --err-bg:#3a1c19;
+  --off:#5d6b73; --shadow:0 2px 8px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181c; --panel:#1b2329; --rail:#232d34; --ink:#e4eaed; --muted:#97a7b0; --line:#34424b;
+  --accent:#f5c22e; --accent-ink:#141a1e; --live:#3fd083; --ok:#4fd28d; --ok-bg:#16301f; --err:#ff7a6b; --err-bg:#3a1c19;
+  --off:#5d6b73; --shadow:0 2px 8px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--fs);line-height:var(--lh);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overflow-x:clip}
+body.confort{--fs:1.25rem;--lh:1.8;letter-spacing:.02em;word-spacing:.12em}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,6vw,2.9rem);font-weight:700;letter-spacing:.01em}
+h2{font-size:1.7rem;font-weight:600}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.label{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;font-weight:600;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.top .intro{display:grid;gap:6px;min-width:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 12px;font-size:.95rem}
+.tbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.meter{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.meter .digits{font-family:var(--f-display);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--accent);padding:2px 12px;border-radius:4px;letter-spacing:.06em}
+.meter .grow{flex:1;min-width:180px;display:grid;gap:6px}
+.bar{height:10px;border-radius:5px;background:var(--rail);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--live);transition:width .4s}
+.board{background:var(--rail);border-radius:12px;padding:18px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.board-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.breakers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.brk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:128px}
+.brk:hover{border-color:var(--ink)}
+.lever{width:44px;height:74px;border-radius:6px;background:var(--rail);border:1px solid var(--line);position:relative}
+.lever::after{content:"";position:absolute;left:7px;right:7px;height:30px;bottom:6px;border-radius:4px;background:var(--off);transition:all .3s}
+.brk.on .lever::after{bottom:36px;background:var(--live)}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--off);margin-right:6px;vertical-align:middle}
+.brk.on .led{background:var(--live);box-shadow:0 0 8px var(--live)}
+.brk .code{font-family:var(--f-display);font-weight:700;font-size:1.05rem}
+.brk .chap{font-size:.78rem;color:var(--muted);margin-left:6px;font-family:var(--f-body)}
+.brk .skill{font-size:.95rem;line-height:1.35;margin-top:4px}
+.brk .meta{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:.82rem;color:var(--muted);flex-wrap:wrap}
+.stars{letter-spacing:2px;color:var(--accent);font-size:1rem}
+.stars .e{color:var(--line)}
+.express{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:2px dashed var(--accent);border-radius:8px;padding:14px 16px}
+.play{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:18px}
+.play-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ctx{background:var(--bg);border-left:4px solid var(--accent);padding:12px 14px;border-radius:4px}
+.prompt{font-size:1.2em;font-weight:700;line-height:1.4}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:8px;padding:12px 14px;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{font-family:var(--f-display);font-weight:700;min-width:26px;height:26px;border-radius:4px;background:var(--rail);display:grid;place-items:center;font-size:.95rem}
+.opt.sel{border-color:var(--ink);background:var(--rail)}
+.opt.good{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--err);background:var(--err-bg)}
+.opt:disabled{cursor:default}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{font:inherit;font-size:1.3em;width:9ch;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:none;border-radius:8px;padding:12px 20px;font-weight:700;background:var(--accent);color:var(--accent-ink);min-height:44px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:400}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{background:var(--bg);border-radius:6px;padding:10px 14px;font-size:.95em}
+.fb{border-radius:8px;padding:14px 16px;display:grid;gap:6px}
+.fb.ok{background:var(--ok-bg);border:1px solid var(--ok)}
+.fb.ko{background:var(--err-bg);border:1px solid var(--err)}
+.fb strong{font-family:var(--f-display);font-size:1.25rem;letter-spacing:.02em}
+.steps{margin:4px 0 0;padding-left:1.2em}
+.end{display:grid;gap:16px}
+.big{font-family:var(--f-display);font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.errlist{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.errlist li{border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:grid;gap:4px}
+.errlist .ans{color:var(--ok);font-weight:700}
+[hidden]{display:none!important}
+.fld{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+footer{font-size:.85rem;color:var(--muted);display:grid;gap:4px}
+.calc{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;width:min(230px,calc(100vw - 32px));background:var(--panel);border:2px solid var(--ink);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:8px;display:grid;gap:6px}
+.calc.big{width:min(400px,calc(100vw - 32px));padding:12px;gap:10px}
+.calc-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.calc-scr{background:var(--ink);color:var(--accent);border-radius:8px;padding:6px 10px;text-align:right;font-family:var(--f-display);font-variant-numeric:tabular-nums;min-height:58px;display:grid;align-content:end;overflow:hidden}
+.calc-scr .ex{font-size:.85rem;opacity:.75;word-break:break-all;min-height:1.4em}
+.calc-scr .res{font-size:1.6rem;font-weight:700;line-height:1.1;word-break:break-all}
+.calc.big .calc-scr{min-height:96px}.calc.big .calc-scr .ex{font-size:1.1rem}.calc.big .calc-scr .res{font-size:2.8rem}
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.calc-keys button{min-height:38px;border-radius:6px;border:1px solid var(--line);background:var(--rail);font-family:var(--f-display);font-size:1.15rem;font-weight:600;padding:0}
+.calc.big .calc-keys{gap:8px}
+.calc.big .calc-keys button{min-height:62px;font-size:1.8rem}
+.calc-keys button.op{background:var(--bg);border-color:var(--ink)}
+.calc-keys button.eq{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.calc-keys button.clr{background:var(--err-bg);border-color:var(--err)}
+.calc-keys button:active{transform:translateY(1px)}
+.calc .sz{display:flex;gap:4px}.calc .sz .tbtn{padding:3px 8px;font-size:.8rem}.calc.big .sz .tbtn{padding:6px 10px;font-size:.95rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px){.play{padding:16px}.board{padding:12px}}
+</style></head><body>
+<div class="wrap" id="app"><p>Chargement du circuit…</p></div>
+<div class="calc" id="calc" hidden role="dialog" aria-label="Calculatrice">
+ <div class="calc-head"><span class="label">Calculatrice</span><span class="sz"><button class="tbtn" id="cBig" aria-pressed="false">Agrandir</button><button class="tbtn" id="cClose">Fermer</button></span></div>
+ <div class="calc-scr" aria-live="polite"><div class="ex" id="cEx"></div><div class="res" id="cRes">0</div></div>
+ <div class="calc-keys">
+  <button class="clr" data-k="C">C</button><button class="op" data-k="(">(</button><button class="op" data-k=")">)</button><button class="op" data-k="/">÷</button>
+  <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="*">×</button>
+  <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="-">−</button>
+  <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+">+</button>
+  <button data-k="0">0</button><button data-k=",">,</button><button data-k="B" aria-label="Effacer le dernier caractère">⌫</button><button class="eq" data-k="=">=</button>
+ </div>
+</div>
+<script>
+{
+const PRAT=["Location","Abonnement","Consommation collaborative","Circuit court"];
+const DIM=["Dimension économique","Dimension sociale","Dimension environnementale"];
+const ADEME=["Offre des acteurs économiques","Demande et comportement des consommateurs","Gestion des déchets"];
+
+const LEVELS=[
+{id:"c1",code:"C1",ch:"Mots-clés",bloom:"Se souvenir",
+ skill:"Définir les mots-clés du chapitre",
+ qs:[
+ {t:"mcq",p:"Le développement durable, c'est un développement qui…",o:["répond aux besoins du présent sans compromettre la capacité des générations futures à répondre aux leurs","répond d'abord aux besoins des générations futures, même si cela empêche de répondre à ceux du présent","permet de produire toujours plus aujourd'hui, en laissant aux générations futures le soin de réparer","concerne uniquement la protection de la nature, sans tenir compte des besoins économiques et sociaux"],a:0,e:"Définition des mots-clés du chapitre : répondre aux besoins d'aujourd'hui sans empêcher les générations futures de répondre aux leurs."},
+ {t:"mcq",p:"La consommation collaborative est un modèle qui permet aux particuliers…",o:["de partager l'usage de biens ou de services, gratuitement ou en payant","d'acheter des biens neufs ensemble dans les grandes surfaces, pour payer moins cher","de revendre aux entreprises les biens qu'ils n'utilisent plus, toujours contre paiement","de recevoir gratuitement des biens et des services financés par l'État"],a:0,e:"Les particuliers partagent l'usage de biens ou de services, sous une forme gratuite ou payante."},
+ {t:"mcq",p:"L'économie circulaire vise à…",o:["produire de manière durable en limitant le gaspillage des ressources et la production de déchets","produire le plus possible, puis jeter les produits usagés pour en fabriquer vite de nouveaux","faire circuler les produits dans le monde entier pour les vendre dans un maximum de pays","remplacer les ressources naturelles par des matières importées de l'étranger, moins chères"],a:0,e:"Elle limite la consommation et le gaspillage des ressources (matières premières, eau, énergie) ainsi que les déchets."},
+ {t:"mcq",p:"L'éco-conception, c'est concevoir un bien, un service ou un procédé…",o:["en réduisant son impact environnemental sur tout son cycle de vie","en réduisant son coût de fabrication, sans tenir compte de l'environnement","en ne pensant à l'environnement qu'au moment où le produit est jeté","en ajoutant un logo vert sur l'emballage pour mieux le vendre"],a:0,e:"L'éco-conception prend en compte tout le cycle de vie et cherche à réduire au minimum l'impact environnemental."},
+ {t:"mcq",p:"Un circuit court est un mode de distribution qui compte…",o:["au maximum un intermédiaire","au moins trois intermédiaires","uniquement des grandes surfaces","aucun client"],a:0,e:"Circuit court = au maximum un intermédiaire entre le producteur et le consommateur."},
+ {t:"mcq",p:"Un « consom'acteur » est un consommateur qui…",o:["s'informe, compare, donne son avis et choisit en fonction de ses valeurs","achète toujours le produit le moins cher, sans s'informer sur sa fabrication","suit uniquement les publicités qu'il voit à la télévision et sur Internet","travaille dans un magasin et conseille les autres clients sur leurs achats"],a:0,e:"Grâce au numérique, il s'informe, compare, note les marques et privilégie par exemple des produits écoresponsables et locaux."},
+ {t:"mcq",p:"Le modèle de l'économie linéaire se résume par…",o:["extraire, fabriquer, consommer, jeter","réparer, réutiliser, recycler, partager","louer, utiliser, rendre puis relouer","produire local, vendre en circuit court"],a:0,e:"L'économie circulaire veut rompre avec ce modèle linéaire."}
+ ]},
+{id:"c2",code:"C2",ch:"Usage",bloom:"Comprendre",
+ skill:"Expliquer pourquoi l'usage remplace la propriété (location, abonnement)",
+ intro:"Usage plutôt que propriété : on paie pour utiliser un bien ou un service, sans forcément le posséder.",
+ qs:[
+ {t:"mcq",p:"Avec une location avec option d'achat (LOA) pour une voiture, l'automobiliste…",o:["paie un loyer chaque mois et peut, à la fin, acheter la voiture ou la rendre","paie un loyer chaque mois et doit obligatoirement acheter la voiture à la fin","devient propriétaire de la voiture dès qu'il a payé le premier loyer","ne paie rien pendant le contrat et règle tout le prix de la voiture à la fin"],a:0,e:"Il est locataire pendant la durée du contrat. À la fin, il choisit : acheter le véhicule (en payant une valeur résiduelle) ou le rendre."},
+ {t:"mcq",p:"Quel avantage de la LOA cite le document 1 ?",o:["Un budget auto connu d'avance et réparti sur une ou plusieurs années","Une voiture qui devient gratuite au bout de quelques mois de loyer","Un loyer qui baisse un peu plus chaque mois, jusqu'à la fin du contrat","Une voiture que l'on garde à la fin du contrat sans rien payer de plus"],a:0,e:"Le budget est connu à l'avance et lissé dans le temps."},
+ {t:"mcq",p:"Louer un ordinateur ou une console pendant 24 ou 36 mois (comme avec le Pass Location de la Fnac Darty) correspond à…",o:["la prédominance de l'usage sur la propriété","la prédominance de la propriété sur l'usage","le développement des circuits courts","le modèle de l'économie linéaire"],a:0,e:"On utilise l'objet sans l'acheter : l'usage passe avant la propriété."},
+ {t:"mcq",p:"Selon le document 2, pourquoi les jeunes générations aiment-elles l'abonnement ?",o:["Elles sont davantage dans une logique d'usage et de partage que d'achat","Elles veulent posséder le plus d'objets possible, pour les garder longtemps","Elles n'ont pas accès à Internet et préfèrent acheter en magasin","Elles préfèrent acheter des DVD, qui reviennent moins cher qu'un abonnement"],a:0,e:"Elles ont d'autres attentes que leurs aînés : utiliser et partager plutôt qu'acheter."},
+ {t:"mcq",p:"Pour le consommateur, quel est l'avantage d'un abonnement à Netflix par rapport à l'achat de DVD ?",o:["Cela revient bien moins cher","On devient propriétaire des films","On ne paie qu'une seule fois dans sa vie","On peut revendre les films"],a:0,e:"Le document 2 indique que l'abonnement revient bien moins cher que l'achat de DVD."},
+ {t:"mcq",p:"Pour l'entreprise, quel est le principal avantage de l'abonnement ?",o:["Des revenus réguliers, qui donnent une meilleure vision de l'avenir et facilitent l'investissement","Des clients qui paient tout en une seule fois, ce qui évite d'avoir à prévoir l'avenir","Une absence totale de concurrence, car les clients abonnés ne peuvent plus changer d'offre","Des revenus irréguliers, qui obligent l'entreprise à reporter ses projets d'investissement"],a:0,e:"Les abonnements assurent des revenus réguliers : l'entreprise voit mieux l'avenir et investit plus facilement."},
+ {t:"mcq",p:"Selon le document 2, quel autre avantage l'abonnement offre-t-il aux nouvelles entreprises ?",o:["Elles peuvent grandir vite sans investir des sommes énormes, grâce aux plateformes clé en main","Elles doivent investir des sommes énormes avant de pouvoir vendre leur premier abonnement","Elles reçoivent automatiquement une aide de l'État pour chaque nouvel abonné recruté","Elles n'ont plus de concurrents, car un client déjà abonné ne peut pas changer d'offre"],a:0,e:"Les nouveaux entrants peuvent croître rapidement sans investissements colossaux."}
+ ]},
+{id:"c3",code:"C3",ch:"Collaboratif",bloom:"Comprendre",
+ skill:"Expliquer l'économie et la consommation collaboratives",
+ qs:[
+ {t:"mcq",p:"L'économie collaborative repose sur…",o:["le partage ou l'échange entre particuliers de biens, de services ou de connaissances","la vente de produits neufs par les grandes surfaces à des particuliers","la fabrication en usine de biens partagés entre plusieurs entreprises","l'exportation de biens et de services vers d'autres pays européens"],a:0,e:"Partage ou échange entre particuliers, souvent par l'intermédiaire d'une plateforme numérique."},
+ {t:"mcq",p:"Dans l'économie collaborative, les échanges se font…",o:["avec ou sans échange d'argent","toujours gratuitement, entre voisins","toujours contre de l'argent, par carte","uniquement entre deux entreprises"],a:0,e:"Avec échange d'argent (vente, location, prestation) ou sans (don, troc, volontariat)."},
+ {t:"mcq",p:"Un particulier donne ses anciens vêtements à un voisin via une application. C'est un échange…",o:["sans échange monétaire (don)","avec échange monétaire (vente)","entre deux entreprises","en circuit long"],a:0,e:"Un don ne fait pas intervenir d'argent."},
+ {t:"mcq",p:"Quel est le rôle d'une plateforme comme AlloVoisins ?",o:["Mettre en relation les particuliers et les artisans pour louer des objets ou proposer des services","Fabriquer des outils et les vendre directement aux particuliers et aux artisans du quartier","Vendre des voitures neuves aux particuliers, avec une location avec option d'achat","Collecter et recycler les objets cassés des particuliers et des artisans du voisinage"],a:0,e:"La plateforme met en relation l'offre et la demande."},
+ {t:"mcq",p:"Comment AlloVoisins gagne-t-elle de l'argent ?",o:["Elle prend une commission de 15 % sur les échanges","Elle fait payer 15 € par mois à chaque inscrit","Elle vend des outils neufs aux particuliers inscrits","Elle est financée par une subvention de l'État"],a:0,e:"Le document 4 indique une commission de 15 %."},
+ {t:"mcq",p:"Pourquoi un artisan utilise-t-il AlloVoisins ?",o:["Pour se faire connaître et se constituer une clientèle locale","Pour acheter ses outils moins cher auprès des particuliers","Pour trouver un emploi salarié dans une grande entreprise","Pour vendre ses produits à l'étranger, loin de son atelier"],a:0,e:"L'artisan se fait connaître auprès des habitants proches (moins de 50 km)."},
+ {t:"mcq",p:"« Pourquoi acheter une perceuse que l'on n'utilisera que 10 minutes dans sa vie ? » Cette phrase illustre…",o:["la consommation collaborative : partager l'usage plutôt que posséder","l'économie linéaire : acheter, utiliser quelques minutes, puis jeter","la publicité : donner envie d'acheter un outil dont on n'a pas besoin","le circuit long : acheter l'outil auprès de plusieurs intermédiaires"],a:0,e:"La consommation collaborative donne la priorité à l'usage sur la propriété."},
+ {t:"mcq",p:"Quel est l'objectif d'un Repair Café ?",o:["Réparer des objets ensemble, avec l'aide de bénévoles","Vendre des objets neufs à petit prix, avec l'aide de bénévoles","Récupérer les objets cassés pour les jeter dans la bonne poubelle","Fabriquer de nouveaux objets en usine à partir de pièces usagées"],a:0,e:"On y répare ses objets soi-même ou avec l'aide de bricoleurs bénévoles : c'est aussi un moment de partage."},
+ {t:"mcq",p:"En quoi un Repair Café protège-t-il l'environnement ?",o:["Les objets réparés ne sont pas jetés : moins de déchets et moins de gaspillage","Il remplace les objets cassés par des objets neufs, qui consomment moins d'énergie","Il plante un arbre pour chaque objet que les participants apportent à réparer","Il envoie les objets cassés dans des usines de recyclage situées à l'étranger"],a:0,e:"Réparer allonge la durée de vie des objets et réduit les déchets."}
+ ]},
+{id:"c4",code:"C4",ch:"Situations",bloom:"Appliquer",
+ skill:"Reconnaître une nouvelle pratique dans une situation et faire un calcul simple",
+ intro:"Location : on paie pour utiliser un bien un temps donné · Abonnement : on paie régulièrement l'accès à un service · Consommation collaborative : des particuliers partagent · Circuit court : au maximum un intermédiaire.",
+ qs:[
+ {t:"mcq",p:"Lina paie 13 € par mois pour écouter de la musique en ligne.",o:PRAT,a:1,e:"Un paiement régulier pour accéder à un service : abonnement."},
+ {t:"mcq",p:"Yanis loue une ponceuse à son voisin pour le week-end, grâce à une application.",o:PRAT,a:2,e:"Deux particuliers partagent un bien via une plateforme : consommation collaborative."},
+ {t:"mcq",p:"Une famille achète ses légumes directement à la ferme du maraîcher.",o:PRAT,a:3,e:"Aucun intermédiaire entre le producteur et le consommateur : circuit court."},
+ {t:"mcq",p:"Une entreprise d'électricité loue une nacelle pendant trois jours pour un chantier.",o:PRAT,a:0,e:"Utiliser un bien pendant une durée limitée, sans l'acheter : location."},
+ {t:"mcq",p:"Trois collègues partagent la même voiture pour aller au travail grâce à une application de covoiturage.",o:PRAT,a:2,e:"Le covoiturage est un service partagé entre particuliers : consommation collaborative."},
+ {t:"mcq",p:"Un fromager vend ses produits à un seul magasin de quartier, qui les revend aux clients.",o:PRAT,a:3,e:"Un seul intermédiaire (le magasin) : c'est encore un circuit court."},
+ {t:"num",ctx:"Sur AlloVoisins, la commission est de 15 %. Un particulier loue sa tronçonneuse 40 € (montant fictif).",p:"Combien la plateforme touche-t-elle ? (en €)",a:6,u:"€",h:"40 × 15 ÷ 100 = ?",steps:["40 × 15 ÷ 100","= 600 ÷ 100","= 6,0 €"]},
+ {t:"num",ctx:"Le document 5 indique qu'un véhicule passe 90 % du temps en stationnement.",p:"Sur une journée de 24 heures, combien d'heures un véhicule est-il stationné ? Arrondis au dixième.",a:21.6,u:"h",h:"24 × 90 ÷ 100 = ?",steps:["24 × 90 ÷ 100","= 2 160 ÷ 100","= 21,6 h"]}
+ ]},
+{id:"c5",code:"C5",ch:"Circuits courts",bloom:"Comprendre · Appliquer",
+ skill:"Expliquer le fonctionnement et les avantages des circuits courts (AMAP)",
+ qs:[
+ {t:"mcq",p:"Pourquoi une AMAP est-elle un circuit court ?",o:["Elle met directement en relation un producteur et des consommateurs","Elle passe par une centrale d'achat nationale avant d'arriver au client","Elle vend les produits de plusieurs fermes dans des hypermarchés","Elle importe ses produits pour pouvoir proposer des prix plus bas"],a:0,e:"Le producteur vend directement aux consommateurs : aucun intermédiaire."},
+ {t:"mcq",p:"Dans une AMAP, que s'engagent à faire les consommateurs ?",o:["Acheter à l'avance la production","Travailler gratuitement à la ferme","Acheter uniquement des produits importés","Fixer seuls le prix"],a:0,e:"Les consommateurs s'engagent à acheter à l'avance la production."},
+ {t:"mcq",p:"Et le producteur, à quoi s'engage-t-il ?",o:["Produire des produits sains, sans engrais ni pesticides de synthèse","Livrer ses produits dans toute la France, dans un délai de 24 heures","Baisser ses prix chaque mois pour garder les clients de l'AMAP","Vendre toute sa production à un supermarché de son quartier"],a:0,e:"Il s'engage à produire des produits sains, issus de l'agriculture raisonnée."},
+ {t:"mcq",p:"Quel est l'avantage de l'AMAP pour le paysan ?",o:["Il peut compter sur une clientèle fidèle","Il n'a plus besoin de travailler la terre","Il peut vendre toute sa récolte à l'étranger","Il n'a plus aucun client à satisfaire"],a:0,e:"Les engagements à l'avance lui assurent une clientèle fidèle."},
+ {t:"mcq",p:"Quel est l'avantage pour le consommateur ?",o:["Des produits sains, locaux, et un lien avec le producteur","Des produits venus du monde entier, en toute saison","Des prix toujours plus bas qu'en supermarché, garantis","Aucun engagement : on achète seulement quand on le veut"],a:0,e:"Il bénéficie de produits issus de l'agriculture raisonnée et d'un lien direct avec le paysan."},
+ {t:"mcq",p:"Selon le document 6, quelle part des Français interrogés préfère acheter des produits locaux ?",o:["73 %","37 %","15 %","90 %"],a:0,e:"73 % des Français interrogés préfèrent les produits locaux."},
+ {t:"mcq",p:"Pourquoi les consommateurs choisissent-ils de plus en plus le circuit court ?",o:["Ils cherchent du sens, de l'authenticité, du lien et une consommation responsable","Parce que la loi oblige désormais à acheter ses légumes directement à la ferme","Parce que les supermarchés ont fermé dans la plupart des villes de France","Parce qu'ils veulent des produits venus de loin, moins chers que ceux de France"],a:0,e:"Le document cite la quête de sens, d'authenticité et de lien, et un mode jugé responsable et écologique."}
+ ]},
+{id:"c6",code:"C6",ch:"Circulaire",bloom:"Analyser",
+ skill:"Distinguer économie linéaire et économie circulaire, et classer une action",
+ intro:"Schéma de l'ADEME : 1) offre des acteurs économiques (achats durables, éco-conception…) · 2) demande et comportement des consommateurs (consommation responsable, réparation, réemploi…) · 3) gestion des déchets (recyclage).",
+ qs:[
+ {t:"mcq",p:"Pourquoi faut-il abandonner l'économie linéaire ?",o:["Elle gaspille les ressources et produit beaucoup de déchets","Elle coûte beaucoup trop peu cher aux entreprises qui l'utilisent","Elle oblige les consommateurs à réparer eux-mêmes tous leurs objets","Elle interdit aux usines de recycler les déchets qu'elles produisent"],a:0,e:"Extraire, fabriquer, consommer, jeter épuise les ressources et multiplie les déchets."},
+ {t:"mcq",p:"Une entreprise conçoit un appareil plus facile à démonter et à réparer.",o:ADEME,a:0,e:"C'est de l'éco-conception, du côté de l'offre des acteurs économiques."},
+ {t:"mcq",p:"Un client fait réparer son lave-linge au lieu d'en acheter un neuf.",o:ADEME,a:1,e:"Allonger la durée d'usage (réparation) relève du comportement des consommateurs."},
+ {t:"mcq",p:"Une commune trie les déchets pour transformer le plastique en nouvelle matière.",o:ADEME,a:2,e:"Le recyclage relève de la gestion des déchets."},
+ {t:"mcq",p:"Une entreprise choisit des matériaux issus de fournisseurs responsables.",o:ADEME,a:0,e:"Les achats durables font partie de l'offre des acteurs économiques."},
+ {t:"mcq",p:"Une personne revend son téléphone d'occasion au lieu de le jeter.",o:ADEME,a:1,e:"Le réemploi allonge la durée d'usage : comportement des consommateurs."},
+ {t:"mcq",p:"Selon la synthèse, que doit faire une entreprise qui suit l'économie circulaire ?",o:["Produire avec le moins de ressources possible des biens réutilisables, réparables ou recyclables","Produire le plus vite possible des biens jetables, pour que les clients les remplacent souvent","Produire uniquement des services, pour ne plus fabriquer aucun bien matériel à l'avenir","Arrêter de produire et vendre seulement les stocks qui ont déjà été fabriqués"],a:0,e:"La synthèse : produire en utilisant le moins de ressources possible, et produire des biens qui peuvent être réutilisés, réparés ou recyclés."},
+ {t:"mcq",p:"Michelin veut allonger la durée d'usage de ses pneus et lutter contre l'obsolescence programmée. Cela relève…",o:["de l'économie circulaire","de l'économie collaborative","de l'économie linéaire","du circuit court"],a:0,e:"Allonger la durée d'usage limite le gaspillage : économie circulaire."}
+ ]},
+{id:"c7",code:"C7",ch:"Engagement",bloom:"Analyser",
+ skill:"Repérer les dimensions de l'engagement d'une organisation (AfB, grandes entreprises)",
+ intro:"AfB social & green IT reconditionne du matériel informatique récupéré auprès d'entreprises et de collectivités. 70 % de son personnel sont des personnes en situation de handicap.",
+ qs:[
+ {t:"mcq",p:"AfB embauche des personnes en situation de handicap.",o:DIM,a:1,e:"Aider des personnes à s'insérer dans le monde du travail : dimension sociale."},
+ {t:"mcq",p:"AfB prolonge la vie des ordinateurs et recycle les pièces inutilisables.",o:DIM,a:2,e:"Moins de déchets et de ressources consommées : dimension environnementale."},
+ {t:"mcq",p:"AfB revend le matériel reconditionné en magasin et sur Internet.",o:DIM,a:0,e:"Vendre pour faire vivre l'entreprise : dimension économique."},
+ {t:"mcq",p:"AfB fait-elle partie de l'économie circulaire ?",o:["Oui : elle répare, reconditionne et recycle du matériel au lieu de le jeter","Non : elle fabrique et vend des ordinateurs neufs, comme un magasin classique","Non : c'est une entreprise solidaire, donc elle ne peut pas être circulaire","Oui : elle importe des ordinateurs d'occasion pour les revendre plus cher"],a:0,e:"Reconditionnement, réparation et recyclage allongent la vie du matériel."},
+ {t:"mcq",p:"L'Oréal veut réduire de 60 % sa consommation d'eau par produit fini.",o:DIM,a:2,e:"Économiser une ressource naturelle : dimension environnementale."},
+ {t:"mcq",p:"Danone s'est fixé un objectif « zéro net carbone » d'ici 2050.",o:["Réduire ses émissions de gaz à effet de serre","Embaucher plus de salariés dans toutes ses usines","Baisser le prix de tous ses produits laitiers","Vendre deux fois plus de produits à l'étranger"],a:0,e:"La « Politique Climat » vise à ne plus contribuer au réchauffement climatique."},
+ {t:"mcq",p:"PSA veut des véhicules fabriqués avec 30 % de matériaux recyclés, naturels ou biosourcés. C'est une démarche…",o:["d'éco-conception","de circuit court","d'abonnement","de location"],a:0,e:"Concevoir le produit en réduisant son impact environnemental : éco-conception."}
+ ]},
+{id:"c8",code:"C8",ch:"Argumenter",bloom:"Évaluer",
+ skill:"Choisir la meilleure justification et construire un argument",
+ intro:"Une bonne justification : une notion du cours + « car » ou « par exemple » + un élément précis du document.",
+ qs:[
+ {t:"mcq",p:"Quelle phrase justifie le mieux qu'AlloVoisins fait partie de l'économie collaborative ?",o:["AlloVoisins fait partie de l'économie collaborative car elle met en relation des particuliers qui louent des objets ou proposent des services.","AlloVoisins fait partie de l'économie collaborative car c'est un site Internet très connu, que beaucoup de Français utilisent chaque jour.","AlloVoisins fait partie de l'économie collaborative car elle prend une commission de 15 % sur chaque échange entre ses utilisateurs.","AlloVoisins fait partie de l'économie collaborative car elle vend des outils neufs aux particuliers et aux artisans de son quartier."],a:0,e:"Notion (économie collaborative) + « car » + élément précis du document."},
+ {t:"mcq",p:"Quelle phrase justifie le mieux que l'AMAP est un circuit court ?",o:["L'AMAP est un circuit court car le producteur vend directement aux consommateurs, sans intermédiaire.","L'AMAP est un circuit court car elle vend des légumes frais et de saison à tous ses adhérents.","L'AMAP est un circuit court car ses légumes sont bons et cultivés à la campagne, près de la ville.","L'AMAP est un circuit court car elle passe par un grossiste qui livre ses paniers près de chez soi."],a:0,e:"Elle reprend la définition (au maximum un intermédiaire) et l'applique au cas."},
+ {t:"mcq",noMix:1,p:"Sujet : « Les entreprises ne peuvent rien faire pour l'environnement. » Quelle position adopter ?",o:["Pas d'accord : les documents montrent de nombreuses actions d'entreprises","D'accord : les documents montrent que seuls les consommateurs peuvent agir","D'accord : les entreprises cherchent uniquement le profit et rien d'autre","Sans avis : le sujet ne demande pas de prendre position sur cette question"],a:0,e:"Le chapitre montre au contraire de nombreux engagements : L'Oréal, Danone, Michelin, AfB…"},
+ {t:"mcq",noMix:1,p:"Quel exemple appuie le mieux l'argument « les entreprises peuvent réduire leurs déchets » ?",o:["L'Oréal veut réduire de 60 % ses déchets par produit fini.","Netflix propose des séries et des jeux à tous ses abonnés.","Les jeunes générations aiment beaucoup l'économie de l'abonnement.","AlloVoisins met en relation des voisins partout en France."],a:0,e:"Exemple chiffré, tiré du document, en lien direct avec l'argument."},
+ {t:"mcq",p:"Quel connecteur choisir pour AJOUTER un exemple : « L'Oréal réduit sa consommation d'eau. ………, Michelin allonge la durée d'usage de ses pneus. »",o:["De plus","Cependant","Donc","En conclusion"],a:0,e:"« De plus » ajoute une idée ou un exemple."},
+ {t:"mcq",p:"En stage dans une entreprise d'électricité, quelle action relève du développement durable ?",o:["Trier et recycler les chutes de câbles et les emballages","Laisser les lumières du chantier allumées toute la nuit","Jeter le matériel encore réparable avec les gravats du chantier","Multiplier les trajets à vide entre l'atelier et le chantier"],a:0,e:"Trier et recycler réduit les déchets : c'est une action concrète en faveur de l'environnement."},
+ {t:"multi",p:"Coche les actions qu'une entreprise peut mettre en place pour l'environnement (le sujet de l'activité 3 en cite plusieurs).",o:["Réduire et recycler ses déchets","Choisir des circuits courts","Développer le covoiturage","Utiliser une énergie moins polluante","Augmenter ses emballages","Jeter le matériel au lieu de le réparer"],a:[0,1,2,3],e:"Le sujet cite notamment : réduction et recyclage des déchets, circuits courts, covoiturage, énergie moins polluante."}
+ ]}
+];
+
+const KEY="circuit-1melec-ch9-v1";
+let progress={};try{localStorage.removeItem(KEY)}catch(e){}
+function save(){}
+let prefs={confort:false};try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(KEY+"-p")||"{}"))}catch(e){}
+function savePrefs(){try{localStorage.setItem(KEY+"-p",JSON.stringify(prefs))}catch(e){}}
+document.body.classList.toggle("confort",!!prefs.confort);
+let eleve=null;try{eleve=JSON.parse(sessionStorage.getItem(KEY+"-eleve")||"null")}catch(e){}
+const journal=[];
+const norm=s=>String(s).replace(/\s+/g,"");
+const hash=s=>{let h=5381;s="MELEC9|"+norm(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().padStart(7,"0").slice(-6)};
+
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const starsOf=r=>r>=.9?3:r>=.7?2:r>=.5?1:0;
+const starHtml=n=>'<span class="stars" aria-label="'+n+' étoile(s) sur 3">'+"★".repeat(n)+'<span class="e">'+"★".repeat(3-n)+"</span></span>";
+const OKMSG=["Bien joué !","Exact !","Bravo, c'est juste.","Parfait !","C'est ça !"];
+const KOMSG=["Pas tout à fait.","Presque, regarde la correction.","On revoit ça ensemble.","Pas encore, tu vas y arriver."];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function speak(text){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";u.rate=.95;s.speak(u)}catch(e){}}
+function totals(){let pts=0,on=0;LEVELS.forEach(l=>{const p=progress[l.id];if(p){pts+=p.best||0;if(p.stars>=1)on++}});return{pts,on}}
+
+function header(){
+  return `<header class="top"><div class="intro"><span class="label">1MELEC · Économie-Gestion · Chapitre 9</span><h1>Circuit Révision</h1><p class="muted">Les évolutions de la demande et de l'offre : usage, collaboratif, circuits courts, économie circulaire. Allume les 8 circuits du tableau : chaque circuit correspond à une compétence du chapitre 9.</p></div>
+  <div class="tools">${eleve?`<button class="tbtn" id="bBilan">Mon bilan · ${esc(eleve.prenom)}</button>`:""}<button class="tbtn" id="bCalc" aria-pressed="${!document.getElementById("calc").hidden}">Calculatrice</button><button class="tbtn" id="bConf" aria-pressed="${prefs.confort}">Lecture confort</button></div></header>`;
+}
+function bindHeader(){const bb=document.getElementById("bBilan");if(bb)bb.onclick=bilan;document.getElementById("bCalc").onclick=e=>{const c=document.getElementById("calc");c.hidden=!c.hidden;e.currentTarget.setAttribute("aria-pressed",!c.hidden)};document.getElementById("bConf").onclick=e=>{prefs.confort=!prefs.confort;document.body.classList.toggle("confort",prefs.confort);e.currentTarget.setAttribute("aria-pressed",prefs.confort);savePrefs()}}
+
+function home(){
+  if(!eleve)return ident();
+  const t=totals();
+  app.innerHTML=header()+`
+  <section class="meter" aria-label="Compteur">
+    <div><span class="label">Compteur</span><div class="digits">${String(t.pts).padStart(3,"0")}</div></div>
+    <div class="grow"><span class="label">${t.on} / 8 circuits allumés</span><div class="bar"><i style="width:${t.on/8*100}%"></i></div><span class="muted" style="font-size:.9rem">1 bonne réponse = 1 point (meilleur score gardé). Un circuit s'allume à partir de 50 % de réussite.</span></div>
+  </section>
+  <section class="board" aria-label="Tableau des circuits">
+    <div class="board-head"><h2>Tableau des circuits</h2><span class="muted" style="font-size:.9rem">Du plus simple (se souvenir) au plus complexe (évaluer)</span></div>
+    <div class="breakers">${LEVELS.map(l=>{const p=progress[l.id]||{};const on=p.stars>=1;return `<button class="brk ${on?"on":""}" data-l="${l.id}" aria-label="${l.code} : ${esc(l.skill)}"><span class="lever" aria-hidden="true"></span><span style="min-width:0"><span class="code"><span class="led"></span>${l.code}<span class="chap">${l.ch}</span></span><div class="skill">${esc(l.skill)}</div><div class="meta"><span>${esc(l.bloom)} · ${l.qs.length} q.</span>${starHtml(p.stars||0)}</div></span></button>`}).join("")}</div>
+    <div class="express"><div><h3>Défi express</h3><p class="muted">12 questions tirées au hasard dans les 8 circuits. Idéal pour réviser la veille de l'évaluation.</p></div><button class="btn" id="bExp">Lancer le défi</button></div>
+  </section>
+  <footer><span>Contenu construit à partir du chapitre 9 (« Repérer les évolutions de la demande et de l'offre de l'entreprise ») et de l'activité 3 du manuel Nathan. Les entreprises marquées « fictive » sont inventées pour l'entraînement.</span><span>Ton nom sert uniquement à ton bilan : rien n'est envoyé ni enregistré en ligne. Le circuit repart de zéro à chaque ouverture de la page. <button class="tbtn" id="bVerif" style="padding:2px 8px;font-size:.85rem">Espace enseignant</button> <button class="tbtn" id="bReset" style="padding:2px 8px;font-size:.85rem">Remettre à zéro</button></span></footer>`;
+  bindHeader();
+  app.querySelectorAll(".brk").forEach(b=>b.onclick=()=>start(b.dataset.l));
+  document.getElementById("bExp").onclick=()=>start("express");
+  document.getElementById("bVerif").onclick=verif;
+  const r=document.getElementById("bReset");
+  r.onclick=()=>{if(r.dataset.c){progress={};save();home()}else{r.dataset.c=1;r.textContent="Confirmer l'effacement"}};
+}
+
+function ident(){
+ app.innerHTML=header()+`<section class="play" style="max-width:560px"><span class="label">Avant de commencer</span><h2>Qui s'entraîne ?</h2><p class="muted">Ton nom apparaîtra sur ton bilan, que tu enverras à ton professeur à la fin.</p>
+ <form id="fId" style="display:grid;gap:10px">
+ <label class="label" for="iPre">Prénom</label><input id="iPre" class="fld" required autocomplete="given-name">
+ <label class="label" for="iNom">Nom</label><input id="iNom" class="fld" required autocomplete="family-name">
+ <label class="label" for="iCla">Classe</label><input id="iCla" class="fld" value="1MELEC">
+ <button class="btn" type="submit">Commencer le circuit</button></form>
+ <p><button class="tbtn" id="bVerif" type="button" style="font-size:.85rem">Espace enseignant : vérifier un bilan</button></p></section>`;
+ bindHeader();
+ document.getElementById("bVerif").onclick=verif;
+ document.getElementById("fId").onsubmit=e=>{e.preventDefault();const p=document.getElementById("iPre").value.trim(),n=document.getElementById("iNom").value.trim(),c=document.getElementById("iCla").value.trim();if(!p||!n)return;eleve={prenom:p,nom:n.toUpperCase(),classe:c||"1MELEC"};try{sessionStorage.setItem(KEY+"-eleve",JSON.stringify(eleve))}catch(e){}home()};
+}
+function bilanText(){
+ const d=new Date();const lines=["BILAN – Circuit Révision 1MELEC Ch. 9",`Élève : ${eleve.prenom} ${eleve.nom} (${eleve.classe})`,`Date : ${d.toLocaleDateString("fr-FR")} à ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`,""];
+ LEVELS.forEach(l=>{const k=journal.filter(j=>j.id===l.id&&!j.retry).length;const p=progress[l.id]||{};lines.push(`${l.code} ${l.skill} : `+(k?`meilleur score ${p.best||0}/${l.qs.length} · ${p.stars||0} étoile(s) sur 3 · ${k} essai(s)`:"pas fait"))});
+ const ex=journal.filter(j=>j.id==="express"&&!j.retry);
+ lines.push("Défi express : "+(ex.length?ex.map(j=>j.good+"/"+j.n).join(", "):"pas fait"));
+ const t=totals();lines.push("",`Total : ${t.pts} points · ${t.on}/8 circuits allumés`);
+ const body=lines.join("\n");return body+"\nCode de contrôle : "+hash(body);
+}
+function bilan(){
+ const txt=bilanText();
+ app.innerHTML=header()+`<section class="play"><span class="label">Mon bilan</span><h2>${esc(eleve.prenom)} ${esc(eleve.nom)} · ${esc(eleve.classe)}</h2>
+ <p class="muted">Copie ce bilan et envoie-le à ton professeur (messagerie Pronote ou ENT), ou fais une capture d'écran. Ne le modifie pas : le code de contrôle ne serait plus valable.</p>
+ <pre style="white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font:inherit;margin:0">${esc(txt)}</pre>
+ <div class="actions"><button class="btn" id="bCopy">Copier mon bilan</button><button class="btn ghost" id="bHome">Retour au tableau</button><button class="btn ghost" id="bChange" style="margin-left:auto">Changer d'élève</button></div></section>`;
+ bindHeader();
+ document.getElementById("bCopy").onclick=e=>{const b=e.currentTarget;navigator.clipboard.writeText(txt).then(()=>{b.textContent="Copié ✓"}).catch(()=>{b.textContent="Copie refusée : sélectionne le texte"})};
+ document.getElementById("bHome").onclick=home;
+ const bc=document.getElementById("bChange");bc.onclick=()=>{if(!bc.dataset.c){bc.dataset.c=1;bc.textContent="Confirmer : tout effacer";return}eleve=null;journal.length=0;progress={};try{sessionStorage.removeItem(KEY+"-eleve")}catch(e){}home()};
+}
+function verif(){
+ app.innerHTML=header()+`<section class="play"><span class="label">Espace enseignant</span><h2>Vérifier un bilan</h2><p class="muted">Colle le bilan reçu d'un élève, en entier. La page recalcule le code de contrôle : s'il correspond, le bilan n'a pas été modifié.</p>
+ <textarea id="vTxt" class="fld" rows="10" aria-label="Bilan à vérifier"></textarea><div class="actions"><button class="btn" id="vGo">Vérifier</button><button class="btn ghost" id="bHome">Retour</button></div><div id="vRes"></div></section>`;
+ bindHeader();
+ document.getElementById("bHome").onclick=home;
+ document.getElementById("vGo").onclick=()=>{const v=document.getElementById("vTxt").value;const m=v.match(/([\s\S]*?)Code de contrôle\s*:\s*([0-9A-Z]{6})/);const r=document.getElementById("vRes");
+  if(!m){r.innerHTML=`<div class="fb ko"><strong>Code introuvable</strong><p>Le texte collé ne contient pas de ligne « Code de contrôle ».</p></div>`;return}
+  const body=m[1].slice(Math.max(0,m[1].indexOf("BILAN")));
+  r.innerHTML=hash(body)===m[2]?`<div class="fb ok"><strong>Bilan authentique</strong><p>Le code correspond : le bilan n'a pas été modifié.</p></div>`:`<div class="fb ko"><strong>Code incorrect</strong><p>Le bilan a été modifié, ou il est incomplet.</p></div>`};
+}
+let S=null;
+function start(id,retry){
+  let lvl,qs;
+  if(id==="express"){
+    lvl={id:"express",code:"Défi",skill:"Défi express : questions mélangées",bloom:"Tous niveaux"};
+    const pool=[];LEVELS.forEach(l=>l.qs.forEach(q=>{if(!q.noMix)pool.push(Object.assign({lvl:l.code},q))}));
+    qs=shuffle(pool).slice(0,12);
+  }else{
+    lvl=LEVELS.find(l=>l.id===id);
+    qs=retry?retry:shuffle(lvl.qs);
+  }
+  S={lvl,qs,i:0,res:[],retry:!!retry};
+  ask();
+}
+
+function arrange(q){
+  // Place la bonne réponse à une position tirée au hasard, jamais 3 fois de suite au même endroit (lettre A, B, C ou D)
+  if(!q.o)return[];const idx=q.o.map((_,i)=>i);if(q.t!=="mcq")return shuffle(idx);
+  const n=idx.length;let p,tries=0;do{p=Math.floor(Math.random()*n);tries++}while(n>1&&tries<20&&LAST[0]===p&&LAST[1]===p);
+  LAST.unshift(p);LAST.length=2;const rest=shuffle(idx.filter(i=>i!==q.a));rest.splice(p,0,q.a);return rest}
+const LAST=[];
+function ask(){
+  const q=S.qs[S.i],L=S.lvl;
+  const order=arrange(q);
+  S.order=order;S.sel=q.t==="multi"?new Set():null;S.done=false;
+  let body="";
+  if(q.t==="mcq"||q.t==="multi"){
+    body=`<div class="opts" role="${q.t==="mcq"?"radiogroup":"group"}">${order.map((oi,k)=>`<button class="opt" data-i="${oi}" ${q.t==="multi"?'aria-pressed="false"':'role="radio" aria-checked="false"'}><span class="k">${q.t==="multi"?"☐":String.fromCharCode(65+k)}</span><span>${esc(q.o[oi])}</span></button>`).join("")}</div>`;
+  }else if(q.t==="num"){
+    body=`<div class="numrow"><label for="numIn" class="label">Ta réponse</label><input id="numIn" inputmode="decimal" autocomplete="off" placeholder="ex. 12,5"><span style="font-size:1.3em;font-weight:700">${q.u||""}</span></div>`;
+  }
+  app.innerHTML=header()+`<section class="play" aria-live="polite">
+   <div class="play-head"><div><span class="label">${L.code} · ${esc(L.bloom)}${q.lvl?" · issu de "+q.lvl:""}</span><h2 style="font-size:1.35rem">${esc(L.skill)}</h2></div><span class="label">Question ${S.i+1} / ${S.qs.length}</span></div>
+   <div class="bar"><i style="width:${S.i/S.qs.length*100}%"></i></div>
+   ${L.intro&&S.i===0?`<p class="hint"><b>Rappel :</b> ${esc(L.intro)}</p>`:""}
+   ${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:""}
+   <p class="prompt">${esc(q.p)}</p>
+   ${body}
+   <div id="hintBox"></div>
+   <div class="actions"><button class="btn" id="bCheck" disabled>Valider</button>${q.h||L.intro?`<button class="btn ghost" id="bHint">Un indice</button>`:""}<button class="btn ghost" id="bSpeak">Écouter</button><button class="btn ghost" id="bQuit" style="margin-left:auto">Retour au tableau</button></div>
+   <div id="fb"></div></section>`;
+  bindHeader();
+  const check=document.getElementById("bCheck");
+  if(q.t==="mcq"){app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(S.done)return;app.querySelectorAll(".opt").forEach(x=>{x.classList.remove("sel");x.setAttribute("aria-checked","false")});b.classList.add("sel");b.setAttribute("aria-checked","true");S.sel=+b.dataset.i;check.disabled=false})}
+  if(q.t==="multi"){app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(S.done)return;const i=+b.dataset.i;if(S.sel.has(i)){S.sel.delete(i);b.classList.remove("sel");b.querySelector(".k").textContent="☐";b.setAttribute("aria-pressed","false")}else{S.sel.add(i);b.classList.add("sel");b.querySelector(".k").textContent="☑";b.setAttribute("aria-pressed","true")}check.disabled=S.sel.size===0})}
+  if(q.t==="num"){const inp=document.getElementById("numIn");inp.focus();inp.oninput=()=>{check.disabled=inp.value.trim()===""};inp.onkeydown=e=>{if(e.key==="Enter"&&!check.disabled)check.click()}}
+  check.onclick=()=>S.done?next():verify();
+  const bh=document.getElementById("bHint");if(bh)bh.onclick=()=>{document.getElementById("hintBox").innerHTML=`<p class="hint"><b>Indice :</b> ${esc(q.h||L.intro)}</p>`;bh.disabled=true};
+  document.getElementById("bSpeak").onclick=()=>{let t=(q.ctx?q.ctx+". ":"")+q.p;if(q.o)t+=". "+S.order.map(i=>q.o[i]).join(". ");speak(t)};
+  document.getElementById("bQuit").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
+}
+
+function answerText(q){
+  if(q.t==="mcq")return q.o[q.a];
+  if(q.t==="multi")return q.a.map(i=>q.o[i]).join(" · ");
+  if(q.t==="num")return fmt(q.a)+" "+(q.u||"");
+}
+
+function verify(){
+  const q=S.qs[S.i];let ok=false;
+  if(q.t==="mcq"){ok=S.sel===q.a;app.querySelectorAll(".opt").forEach(b=>{const i=+b.dataset.i;b.disabled=true;if(i===q.a)b.classList.add("good");else if(i===S.sel)b.classList.add("bad")})}
+  if(q.t==="multi"){const A=new Set(q.a);ok=S.sel.size===A.size&&[...S.sel].every(i=>A.has(i));app.querySelectorAll(".opt").forEach(b=>{const i=+b.dataset.i;b.disabled=true;if(A.has(i))b.classList.add("good");else if(S.sel.has(i))b.classList.add("bad")})}
+  if(q.t==="num"){const inp=document.getElementById("numIn");const v=parseFloat(inp.value.replace(/\s/g,"").replace("%","").replace(/[−–]/g,"-").replace(",","."));ok=!isNaN(v)&&Math.abs(v-q.a)<=0.05+1e-9;inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--err)"}
+  S.res.push({q,ok});S.done=true;
+  const expl=q.t==="num"?`<p>Le calcul :</p><ol class="steps">${q.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:`<p>${esc(q.e)}</p>`;
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"ko"}"><strong>${ok?pick(OKMSG):pick(KOMSG)}</strong>${ok?"":`<p>Bonne réponse : <b>${esc(answerText(q))}</b></p>`}${expl}</div>`;
+  const c=document.getElementById("bCheck");c.textContent=S.i+1<S.qs.length?"Question suivante":"Voir mon résultat";c.disabled=false;c.focus();
+}
+
+function next(){S.i++;if(S.i<S.qs.length)ask();else end()}
+
+function end(){
+  const good=S.res.filter(r=>r.ok).length,n=S.res.length,ratio=good/n,st=starsOf(ratio);
+  const L=S.lvl;
+  journal.push({id:L.id,good,n,retry:S.retry});
+  if(!S.retry&&L.id!=="express"){const p=progress[L.id]||{};if(good>(p.best||0))p.best=good;if(st>(p.stars||0))p.stars=st;progress[L.id]=p;save()}
+  if(S.retry&&L.id!=="express"&&good===n){const p=progress[L.id]||{};p.stars=Math.max(p.stars||0,1);progress[L.id]=p;save()}
+  const msg=ratio>=.9?"Circuit validé avec brio. Tu maîtrises cette compétence.":ratio>=.7?"Circuit allumé. Encore un petit effort pour la maîtrise complète.":ratio>=.5?"Le circuit s'allume. Revois les erreurs ci-dessous puis rejoue.":"Le circuit reste éteint pour l'instant. Relis ton cours, puis rejoue tes erreurs : c'est en recommençant qu'on progresse.";
+  const errs=S.res.filter(r=>!r.ok);
+  app.innerHTML=header()+`<section class="play end">
+   <span class="label">${L.code} · ${S.retry?"Rejouer mes erreurs":"Résultat"}</span>
+   <h2>${esc(L.skill)}</h2>
+   <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div class="big">${good}<span class="muted" style="font-size:1.6rem"> / ${n}</span></div><div style="display:grid;gap:4px">${starHtml(st)}<p>${msg}</p></div></div>
+   ${errs.length?`<div style="display:grid;gap:10px"><h3>À revoir (${errs.length})</h3><ul class="errlist">${errs.map(r=>`<li><span>${r.q.ctx?esc(r.q.ctx)+" ":""}${esc(r.q.p)}</span><span class="ans">${esc(answerText(r.q))}</span>${r.q.e?`<span class="muted" style="font-size:.95em">${esc(r.q.e)}</span>`:""}</li>`).join("")}</ul></div>`:"<p>Aucune erreur. Bravo !</p>"}
+   <div class="actions">${errs.length?`<button class="btn" id="bRetry">Rejouer mes erreurs</button>`:""}<button class="btn ${errs.length?"ghost":""}" id="bAgain">Recommencer</button><button class="btn ghost" id="bHome">Retour au tableau</button></div></section>`;
+  bindHeader();
+  const br=document.getElementById("bRetry");if(br)br.onclick=()=>{const qs=shuffle(errs.map(r=>r.q));if(L.id==="express"){S={lvl:L,qs,i:0,res:[],retry:true};ask()}else start(L.id,qs)};
+  document.getElementById("bAgain").onclick=()=>start(L.id);
+  document.getElementById("bHome").onclick=home;
+}
+
+home();
+}
+
+/* Calculatrice (affichage vidéoprojecteur / TNI) */
+{
+const cal=document.getElementById("calc"),cEx=document.getElementById("cEx"),cRes=document.getElementById("cRes");
+let expr="",justEq=false;
+const SYM={"/":"÷","*":"×","-":"−"};
+const show=s=>s.replace(/[\/*-]/g,c=>SYM[c]).replace(/\./g,",");
+const fr=n=>{if(!isFinite(n))return "Erreur";const r=Math.round(n*1e10)/1e10;return r.toLocaleString("fr-FR",{maximumFractionDigits:10})};
+function evaluate(src){
+  let i=0;const t=src.replace(/,/g,".");
+  const peek=()=>t[i];
+  function num(){let st=i;while(i<t.length&&/[0-9.]/.test(t[i]))i++;if(st===i)throw 0;const v=parseFloat(t.slice(st,i));if(isNaN(v))throw 0;return v}
+  function fac(){if(peek()==="-"){i++;return -fac()}if(peek()==="+"){i++;return fac()}if(peek()==="("){i++;const v=add();if(peek()===")")i++;return v}return num()}
+  function mul(){let v=fac();while(peek()==="*"||peek()==="/"){const o=t[i++];const w=fac();v=o==="*"?v*w:v/w}return v}
+  function add(){let v=mul();while(peek()==="+"||peek()==="-"){const o=t[i++];const w=mul();v=o==="+"?v+w:v-w}return v}
+  const v=add();if(i<t.length)throw 0;return v;
+}
+function render(prev){cEx.textContent=prev!==undefined?prev:"";cRes.textContent=expr===""?"0":show(expr)}
+function press(k){
+  if(k==="C"){expr="";justEq=false;render();return}
+  if(k==="B"){expr=expr.slice(0,-1);justEq=false;render();return}
+  if(k==="="){if(!expr)return;let r;try{r=fr(evaluate(expr))}catch(e){r="Erreur"}const ex=show(expr)+" =";cEx.textContent=ex;cRes.textContent=r;expr=r==="Erreur"?"":r.replace(/\s|\u202f|\u00a0/g,"").replace(",",".");justEq=true;return}
+  if(justEq&&/[0-9,(]/.test(k))expr="";
+  justEq=false;
+  if(/[+*/-]/.test(k)&&/[+*/-]$/.test(expr)&&!(k==="-"&&!/-$/.test(expr)&&/[*/]$/.test(expr)))expr=expr.slice(0,-1);
+  expr+=(k===","?".":k);render();
+}
+cal.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>press(b.dataset.k));
+document.getElementById("cClose").onclick=()=>{cal.hidden=true;const b=document.getElementById("bCalc");if(b)b.setAttribute("aria-pressed","false")};
+document.getElementById("cBig").onclick=e=>{const on=cal.classList.toggle("big");e.currentTarget.setAttribute("aria-pressed",on)};
+document.addEventListener("keydown",e=>{if(cal.hidden)return;if(document.activeElement&&document.activeElement.tagName==="INPUT")return;
+  const m={"Enter":"=","=":"=","Backspace":"B","Escape":"C","Delete":"C",".":",",",":",","x":"*","X":"*"};const k=m[e.key]||e.key;
+  if(/^[0-9+*/(),=BC-]$/.test(k)){e.preventDefault();press(k)}});
+}
+</script>
+</body></html>
